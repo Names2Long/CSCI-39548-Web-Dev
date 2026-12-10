@@ -1,0 +1,7 @@
+# Ishraq Chowdhury
+# File: .gitignore
+# December 14, 2026
+
+node_modules
+.env
+.DS_Store
