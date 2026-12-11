@@ -1,122 +1,112 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+/*
+Ishraq Chowdhury
+File: App.jsx
+December 14, 2026
+Top-level DUQ component: holds the profile list and connects the form and cards to the API
+*/
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useEffect, useState } from "react";
+import { createProfile, deleteProfile, getProfiles, updateProfile } from "./api.js";
+import ProfileForm from "./components/ProfileForm.jsx";
+import ProfileList from "./components/ProfileList.jsx";
+
+export default function App() {
+  const [profiles, setProfiles] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [editingProfile, setEditingProfile] = useState(null);
+
+  // READ: load every saved profile once, when the page first opens
+  useEffect(() => {
+    getProfiles()
+      .then(setProfiles)
+      .catch((error) => setErrorMessage(error.message))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  // CREATE or UPDATE, depending on whether a profile is being edited.
+  // Returns true when the save worked, so the form knows it can clear itself.
+  async function handleSave(profileData) {
+    try {
+      if (editingProfile) {
+        const updatedProfile = await updateProfile(editingProfile.id, profileData);
+        setProfiles((currentProfiles) =>
+          currentProfiles.map((profile) =>
+            profile.id === updatedProfile.id ? updatedProfile : profile
+          )
+        );
+        setEditingProfile(null);
+      } else {
+        const newProfile = await createProfile(profileData);
+        setProfiles((currentProfiles) => [newProfile, ...currentProfiles]);
+      }
+      setErrorMessage("");
+      return true;
+    } catch (error) {
+      setErrorMessage(error.message);
+      return false;
+    }
+  }
+
+  // DELETE, after the user confirms
+  async function handleDelete(profileToDelete) {
+    if (!window.confirm(`Delete ${profileToDelete.riotId}? This can't be undone.`)) {
+      return;
+    }
+    try {
+      await deleteProfile(profileToDelete.id);
+      setProfiles((currentProfiles) =>
+        currentProfiles.filter((profile) => profile.id !== profileToDelete.id)
+      );
+      if (editingProfile?.id === profileToDelete.id) {
+        setEditingProfile(null);
+      }
+      setErrorMessage("");
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
+  }
+
+  // Puts a profile into the form and scrolls up so the form is visible
+  function handleEdit(profile) {
+    setEditingProfile(profile);
+    setErrorMessage("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+      <header className="site-header">
+        <h1 className="site-title">DUQ</h1>
+        <p className="site-tagline">Find your League of Legends duo</p>
+      </header>
+
+      <main className="page-layout">
+        {errorMessage && (
+          <p className="error-message" role="alert">
+            {errorMessage}
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        )}
 
-      <div className="ticks"></div>
+        <section className="form-panel" aria-label="Profile form">
+          {/* A new key makes React build a fresh form, so its fields refill from profileToEdit */}
+          <ProfileForm
+            key={editingProfile ? editingProfile.id : "new"}
+            profileToEdit={editingProfile}
+            onSave={handleSave}
+            onCancel={() => setEditingProfile(null)}
+          />
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <section className="profiles-panel" aria-label="Player profiles">
+          <h2 className="section-title">Players</h2>
+          {isLoading ? (
+            <p>Loading profiles…</p>
+          ) : (
+            <ProfileList profiles={profiles} onEdit={handleEdit} onDelete={handleDelete} />
+          )}
+        </section>
+      </main>
     </>
-  )
+  );
 }
-
-export default App
