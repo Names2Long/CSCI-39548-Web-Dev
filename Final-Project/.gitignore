@@ -1,7 +1,9 @@
 # Ishraq Chowdhury
 # File: .gitignore
 # December 14, 2026
+# Keeps installed packages, secrets, generated code, and macOS system files out of git
 
 node_modules
 .env
 .DS_Store
+generated

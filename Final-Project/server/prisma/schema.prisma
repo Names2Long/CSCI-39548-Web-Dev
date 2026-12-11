@@ -1,0 +1,61 @@
+// Ishraq Chowdhury
+// File: schema.prisma
+// December 14, 2026
+// Defines the DUQ database tables and the allowed values for region, rank tier, and position
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The five League of Legends roles a player can main
+enum Position {
+  TOP
+  JUNGLE
+  MID
+  BOT
+  SUPPORT
+}
+
+// Ranked tiers from lowest to highest, using the same names as Riot's API
+enum Tier {
+  IRON
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+  EMERALD
+  DIAMOND
+  MASTER
+  GRANDMASTER
+  CHALLENGER
+}
+
+// Server regions DUQ supports
+enum Region {
+  NA
+  EUW
+  EUNE
+  KR
+  BR
+  LAN
+  LAS
+  OCE
+  JP
+}
+
+model Profile {
+  id           Int      @id @default(autoincrement())
+  riotId       String   @unique // e.g. "PlayerName#NA1"
+  region       Region
+  tier         Tier
+  division     Int? // 1 to 4 (Gold II = 2); left empty for Master and above
+  averageKda   Float
+  mainPosition Position
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
