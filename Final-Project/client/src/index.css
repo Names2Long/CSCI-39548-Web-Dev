@@ -1,111 +1,127 @@
+/*
+Ishraq Chowdhury
+File: index.css
+December 14, 2026
+Global theme for DUQ: League of Legends colors with Hinge-style cards, plus base styles for text, buttons, and inputs
+*/
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* League of Legends inspired colors */
+  --color-navy: #0a1428;
+  --color-navy-raised: #0f1d33;
+  --color-navy-border: #1e2d45;
+  --color-gold: #c8aa6e;
+  --color-gold-light: #f0e6d2;
+  --color-gold-dark: #785a28;
+  --color-teal: #0ac8b9;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Hinge-inspired card colors */
+  --color-cream: #f7f3ec;
+  --color-white: #ffffff;
+  --color-ink: #1e2328;
+  --color-ink-muted: #6b6560;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Feedback colors */
+  --color-danger: #b42318;
+  --color-error-text: #ffb3b3;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* Fonts: serif headings like Hinge, clean sans serif font body text */
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Shapes */
+  --radius-card: 16px;
+  --radius-control: 8px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Padding and borders count inside an element's width, which makes layouts predictable */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  min-height: 100vh;
+  background-color: var(--color-navy);
+  color: var(--color-gold-light);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums;
+  line-height: 1.5;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
+h2,
+h3 {
   margin: 0;
+  font-family: var(--font-heading);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* Inputs and dropdowns */
+input,
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-navy-border);
+  border-radius: var(--radius-control);
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font: inherit;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Buttons */
+.button {
+  padding: 0.6rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background-color: var(--color-gold);
+  color: var(--color-navy);
+}
+
+.button-primary:hover:not(:disabled) {
+  background-color: var(--color-gold-light);
+}
+
+/* Takes the text color of wherever it sits, so it works on navy and on cream */
+.button-secondary {
+  background-color: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.button-secondary:hover {
+  background-color: rgba(200, 170, 110, 0.2);
+}
+
+.button-danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.button-danger:hover {
+  background-color: var(--color-danger);
+  color: var(--color-white);
+}
+
+/* A clear outline for anyone navigating with the keyboard */
+:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
 }

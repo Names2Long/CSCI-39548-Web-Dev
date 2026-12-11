@@ -5,6 +5,8 @@ December 14, 2026
 Top-level DUQ component: holds the profile list and connects the form and cards to the API
 */
 
+import "./app.css";
+
 import { useEffect, useState } from "react";
 import { createProfile, deleteProfile, getProfiles, updateProfile } from "./api.js";
 import ProfileForm from "./components/ProfileForm.jsx";
