@@ -2,21 +2,27 @@
 Ishraq Chowdhury
 File: App.jsx
 December 14, 2026
-Top-level DUQ component: holds the profile list and connects the form and cards to the API
+Top-level DUQ component: holds the profiles and match results, and connects the form, cards, and matchmaking to the API
 */
 
-import "./app.css";
-
-import { useEffect, useState } from "react";
-import { createProfile, deleteProfile, getProfiles, updateProfile } from "./api.js";
+import { useEffect, useRef, useState } from "react";
+import { createProfile, deleteProfile, getMatches, getProfiles, updateProfile } from "./api.js";
+import MatchList from "./components/MatchList.jsx";
 import ProfileForm from "./components/ProfileForm.jsx";
 import ProfileList from "./components/ProfileList.jsx";
+import "./app.css";
 
 export default function App() {
   const [profiles, setProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingProfile, setEditingProfile] = useState(null);
+
+  // Matchmaking: whose matches are showing, the results, and whether they are still loading
+  const [matchPlayer, setMatchPlayer] = useState(null);
+  const [matches, setMatches] = useState([]);
+  const [isLoadingMatches, setIsLoadingMatches] = useState(false);
+  const matchesSectionRef = useRef(null);
 
   // READ: load every saved profile once, when the page first opens
   useEffect(() => {
@@ -25,6 +31,18 @@ export default function App() {
       .catch((error) => setErrorMessage(error.message))
       .finally(() => setIsLoading(false));
   }, []);
+
+  // When matches open for a player, scroll them into view (on phones they sit below the form)
+  useEffect(() => {
+    if (matchPlayer) {
+      matchesSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [matchPlayer]);
+
+  function closeMatches() {
+    setMatchPlayer(null);
+    setMatches([]);
+  }
 
   // CREATE or UPDATE, depending on whether a profile is being edited.
   // Returns true when the save worked, so the form knows it can clear itself.
@@ -42,6 +60,8 @@ export default function App() {
         const newProfile = await createProfile(profileData);
         setProfiles((currentProfiles) => [newProfile, ...currentProfiles]);
       }
+      // A changed profile can change who matches, so old results are cleared
+      closeMatches();
       setErrorMessage("");
       return true;
     } catch (error) {
@@ -63,6 +83,7 @@ export default function App() {
       if (editingProfile?.id === profileToDelete.id) {
         setEditingProfile(null);
       }
+      closeMatches();
       setErrorMessage("");
     } catch (error) {
       setErrorMessage(error.message);
@@ -74,6 +95,21 @@ export default function App() {
     setEditingProfile(profile);
     setErrorMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // MATCHMAKING: ask the API for this player's best duo partners
+  async function handleFindMatches(profile) {
+    setMatchPlayer(profile);
+    setMatches([]);
+    setIsLoadingMatches(true);
+    setErrorMessage("");
+    try {
+      setMatches(await getMatches(profile.id));
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsLoadingMatches(false);
+    }
   }
 
   return (
@@ -101,11 +137,27 @@ export default function App() {
         </section>
 
         <section className="profiles-panel" aria-label="Player profiles">
+          {matchPlayer && (
+            <section ref={matchesSectionRef} className="matches-panel" aria-label="Duo matches">
+              <MatchList
+                player={matchPlayer}
+                matches={matches}
+                isLoading={isLoadingMatches}
+                onClose={closeMatches}
+              />
+            </section>
+          )}
+
           <h2 className="section-title">Players</h2>
           {isLoading ? (
             <p>Loading profiles…</p>
           ) : (
-            <ProfileList profiles={profiles} onEdit={handleEdit} onDelete={handleDelete} />
+            <ProfileList
+              profiles={profiles}
+              onFindMatches={handleFindMatches}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
           )}
         </section>
       </main>

@@ -28,3 +28,6 @@ export const updateProfile = (id, profileData) =>
   api.patch(`/profiles/${id}`, profileData).then((response) => response.data);
 
 export const deleteProfile = (id) => api.delete(`/profiles/${id}`);
+
+export const getMatches = (profileId) =>
+  api.get(`/profiles/${profileId}/matches`).then((response) => response.data);

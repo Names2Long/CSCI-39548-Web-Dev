@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: app.css
 December 14, 2026
-Page layout for DUQ: header, form panel, and Hinge style profile cards, built mobile first
+Page layout for DUQ: header, form panel, Hinge style profile cards, and the matchmaking panel, built mobile first
 */
 
 /* Header */
@@ -176,8 +176,10 @@ Page layout for DUQ: header, form panel, and Hinge style profile cards, built mo
   font-size: 1.1rem;
 }
 
+/* Buttons wrap so Find my DUQ can take its own row */
 .profile-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: auto;
 }
@@ -186,9 +188,56 @@ Page layout for DUQ: header, form panel, and Hinge style profile cards, built mo
   flex: 1;
 }
 
+/* Find my DUQ takes a full row above Edit and Delete */
+.profile-card-actions .button-full {
+  flex-basis: 100%;
+}
+
 .empty-message {
   padding: 2rem;
   border: 2px dashed var(--color-navy-border);
   border-radius: var(--radius-card);
   text-align: center;
+}
+
+/* Matchmaking results panel: teal border sets it apart from the player list */
+.matches-panel {
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-teal);
+  border-radius: var(--radius-card);
+  background-color: var(--color-navy-raised);
+}
+
+.matches-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.matches-header .section-title {
+  margin-bottom: 0;
+}
+
+/* Score box on a match card */
+.match-summary {
+  padding: 0.75rem 0.8rem;
+  border-radius: 10px;
+  background-color: var(--color-navy);
+  color: var(--color-gold-light);
+}
+
+.match-score {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--color-teal);
+}
+
+.match-reasons {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
 }
