@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: app.css
 December 14, 2026
-Page layout for DUQ: header, form panel, Hinge style profile cards, and the matchmaking panel, built mobile first
+Page layout for DUQ: header, form panel, login form, Hinge style profile cards, and the matchmaking panel, built mobile first
 */
 
 /* Header */
@@ -21,6 +21,21 @@ Page layout for DUQ: header, form panel, Hinge style profile cards, and the matc
 .site-tagline {
   margin: 0.25rem 0 0;
   opacity: 0.85;
+}
+
+/* Signed in as ... with the log out button */
+.user-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.user-bar .button {
+  padding: 0.35rem 0.85rem;
 }
 
 /* Layout: one column on phones (mobile-first), two columns on wider screens */
@@ -71,7 +86,9 @@ Page layout for DUQ: header, form panel, Hinge style profile cards, and the matc
   background-color: var(--color-navy-raised);
 }
 
-.profile-form {
+/* The profile form and the login form share the same stacked layout */
+.profile-form,
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -103,6 +120,42 @@ Page layout for DUQ: header, form panel, Hinge style profile cards, and the matc
   .form-row {
     flex-direction: row;
   }
+}
+
+/* Login form text */
+.auth-form .section-title {
+  margin-bottom: 0;
+}
+
+.auth-intro {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.auth-switch {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* A button that looks like a link, used to switch between log in and create account */
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-teal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-note {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--color-gold);
+  background-color: rgba(200, 170, 110, 0.1);
+  font-size: 0.85rem;
 }
 
 /* Card grid: fits as many 250px wide cards per row as the screen allows */

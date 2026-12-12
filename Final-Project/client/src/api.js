@@ -19,6 +19,7 @@ api.interceptors.response.use(
   }
 );
 
+// PROFILES
 export const getProfiles = () => api.get("/profiles").then((response) => response.data);
 
 export const createProfile = (profileData) =>
@@ -29,5 +30,17 @@ export const updateProfile = (id, profileData) =>
 
 export const deleteProfile = (id) => api.delete(`/profiles/${id}`);
 
+// MATCHMAKING
 export const getMatches = (profileId) =>
   api.get(`/profiles/${profileId}/matches`).then((response) => response.data);
+
+// ACCOUNTS: the login cookie is sent and saved by the browser automatically
+export const registerUser = (credentials) =>
+  api.post("/auth/register", credentials).then((response) => response.data.user);
+
+export const loginUser = (credentials) =>
+  api.post("/auth/login", credentials).then((response) => response.data.user);
+
+export const logoutUser = () => api.post("/auth/logout");
+
+export const getCurrentUser = () => api.get("/auth/me").then((response) => response.data.user);
