@@ -1,7 +1,7 @@
 // Ishraq Chowdhury
 // File: schema.prisma
 // December 14, 2026
-// Defines the DUQ database tables and the allowed values for region, rank tier, and position
+// Defines the DUQ database tables (users and profiles) and the allowed values for region, rank tier, and position
 
 generator client {
   provider = "prisma-client"
@@ -48,6 +48,15 @@ enum Region {
   JP
 }
 
+// A DUQ account (not a Riot account). Only a hash of the password is stored.
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  profile      Profile? // each user can have at most one player profile
+}
+
 model Profile {
   id           Int      @id @default(autoincrement())
   riotId       String   @unique // e.g. "PlayerName#NA1"
@@ -58,4 +67,6 @@ model Profile {
   mainPosition Position
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  userId       Int?     @unique // the account that owns this profile; empty for sample players
+  user         User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -7,14 +7,25 @@ Starts the DUQ Express server, connects the API routes, and turns errors into cl
 
 import "dotenv/config";
 import express from "express";
+import cookieParser from "cookie-parser";
+import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
+
+// Logins can't work without the secret, so stop right away with a clear message if it's missing
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing from server/.env");
+}
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
+// Every route in authRoutes.js is reached through /api/auth
+app.use("/api/auth", authRoutes);
 
 // Every route in profileRoutes.js is reached through /api/profiles
 app.use("/api/profiles", profileRoutes);
