@@ -2,11 +2,12 @@
 Ishraq Chowdhury
 File: profileRoutes.js
 December 14, 2026
-Defines the REST API routes to create, read, update, and delete player profiles
+Defines the REST API routes to create, read, update, and delete player profiles, and to find duo matches
 */
 
 import express from "express";
 import { prisma } from "../lib/prisma.js";
+import { findMatches } from "../lib/matchmaking.js";
 
 const profileRoutes = express.Router();
 
@@ -57,6 +58,16 @@ profileRoutes.patch("/:id", async (req, res) => {
 profileRoutes.delete("/:id", async (req, res) => {
   await prisma.profile.delete({ where: { id: Number(req.params.id) } });
   res.status(204).end();
+});
+
+// MATCHMAKING: recommended duo partners for one profile, best match first
+profileRoutes.get("/:id/matches", async (req, res) => {
+  const player = await prisma.profile.findUnique({ where: { id: Number(req.params.id) } });
+  if (!player) {
+    return res.status(404).json({ error: "Profile not found" });
+  }
+  const allProfiles = await prisma.profile.findMany();
+  res.json(findMatches(player, allProfiles));
 });
 
 export default profileRoutes;
