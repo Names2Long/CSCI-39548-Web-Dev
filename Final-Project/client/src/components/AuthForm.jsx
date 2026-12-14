@@ -2,13 +2,13 @@
 Ishraq Chowdhury
 File: AuthForm.jsx
 December 14, 2026
-Log in and create account form for DUQ accounts, with a button to switch between the two
+The form on the log in and create account pages, with a link to switch to the other page
 */
 
 import { useState } from "react";
+import { Link } from "react-router";
 
-export default function AuthForm({ onSubmit }) {
-  const [mode, setMode] = useState("login"); // "login" or "register"
+export default function AuthForm({ mode, onSubmit }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -18,16 +18,13 @@ export default function AuthForm({ onSubmit }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitting(true);
-    const wasSuccessful = await onSubmit(mode, { username: username.trim(), password });
-    setIsSubmitting(false);
-    // After a failed attempt, clear only the password so the username doesn't need retyping
+    const wasSuccessful = await onSubmit({ username: username.trim(), password });
+    // On success the page changes, so only a failed attempt needs cleaning up.
+    // Only the password is cleared so the username doesn't need retyping.
     if (!wasSuccessful) {
+      setIsSubmitting(false);
       setPassword("");
     }
-  }
-
-  function switchMode() {
-    setMode(isRegistering ? "login" : "register");
   }
 
   return (
@@ -73,9 +70,9 @@ export default function AuthForm({ onSubmit }) {
 
       <p className="auth-switch">
         {isRegistering ? "Already have an account?" : "New to DUQ?"}{" "}
-        <button type="button" className="link-button" onClick={switchMode}>
+        <Link to={isRegistering ? "/login" : "/register"} className="text-link">
           {isRegistering ? "Log in" : "Create an account"}
-        </button>
+        </Link>
       </p>
 
       <p className="auth-note">

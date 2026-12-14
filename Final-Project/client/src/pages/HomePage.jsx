@@ -1,39 +1,26 @@
 /*
 Ishraq Chowdhury
-File: App.jsx
+File: HomePage.jsx
 December 14, 2026
-Top-level DUQ component: tracks who is logged in, the profiles, and match results, and connects every form and card to the API
+DUQ home page: your profile, the player list, and Find my DUQ matchmaking, connected to the API
 */
 
 import { useEffect, useRef, useState } from "react";
+import { Link, useOutletContext } from "react-router";
+import { createProfile, deleteProfile, getMatches, getProfiles, updateProfile } from "../api.js";
+import MatchList from "../components/MatchList.jsx";
+import ProfileCard from "../components/ProfileCard.jsx";
+import ProfileForm from "../components/ProfileForm.jsx";
+import ProfileList from "../components/ProfileList.jsx";
 
-import {
-  createProfile,
-  deleteProfile,
-  getCurrentUser,
-  getMatches,
-  getProfiles,
-  loginUser,
-  logoutUser,
-  registerUser,
-  updateProfile,
-} from "./api.js";
-import AuthForm from "./components/AuthForm.jsx";
-import MatchList from "./components/MatchList.jsx";
-import ProfileCard from "./components/ProfileCard.jsx";
-import ProfileForm from "./components/ProfileForm.jsx";
-import ProfileList from "./components/ProfileList.jsx";
-import "./app.css";
+export default function HomePage() {
+  // Who is signed in comes from Layout, which shares it with every page
+  const { currentUser, isCheckingLogin } = useOutletContext();
 
-export default function App() {
   const [profiles, setProfiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [editingProfile, setEditingProfile] = useState(null);
-
-  // Login: who is signed in (null when nobody is), and whether the first check is still running
-  const [currentUser, setCurrentUser] = useState(null);
-  const [isCheckingLogin, setIsCheckingLogin] = useState(true);
 
   // Matchmaking: whose matches are showing, the results, and whether they are still loading
   const [matchPlayer, setMatchPlayer] = useState(null);
@@ -54,14 +41,6 @@ export default function App() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  // Ask the server whether this browser is already logged in (the login cookie survives page refreshes)
-  useEffect(() => {
-    getCurrentUser()
-      .then(setCurrentUser)
-      .catch(() => setCurrentUser(null))
-      .finally(() => setIsCheckingLogin(false));
-  }, []);
-
   // When matches open for a player, scroll them into view (on phones they sit below the form)
   useEffect(() => {
     if (matchPlayer) {
@@ -72,34 +51,6 @@ export default function App() {
   function closeMatches() {
     setMatchPlayer(null);
     setMatches([]);
-  }
-
-  // LOG IN or CREATE ACCOUNT, then remember who is signed in.
-  // Returns true when it worked, so the form knows whether to clear its password.
-  async function handleAuth(mode, credentials) {
-    try {
-      const user =
-        mode === "register" ? await registerUser(credentials) : await loginUser(credentials);
-      setCurrentUser(user);
-      setErrorMessage("");
-      return true;
-    } catch (error) {
-      setErrorMessage(error.message);
-      return false;
-    }
-  }
-
-  // LOG OUT: the server deletes the cookie, then this page forgets the user
-  async function handleLogout() {
-    try {
-      await logoutUser();
-      setCurrentUser(null);
-      setEditingProfile(null);
-      closeMatches();
-      setErrorMessage("");
-    } catch (error) {
-      setErrorMessage(error.message);
-    }
   }
 
   // CREATE or UPDATE, depending on whether a profile is being edited.
@@ -176,7 +127,20 @@ export default function App() {
       return <p>Loading…</p>;
     }
     if (!currentUser) {
-      return <AuthForm onSubmit={handleAuth} />;
+      return (
+        <div className="welcome-panel">
+          <h2 className="section-title">Find Your DUQ</h2>
+          <p>Create an account to make your player profile and see who you match with best.</p>
+          <div className="form-actions">
+            <Link to="/register" className="button button-primary">
+              Create account
+            </Link>
+            <Link to="/login" className="button button-secondary">
+              Log in
+            </Link>
+          </div>
+        </div>
+      );
     }
     if (editingProfile || !myProfile) {
       return (
@@ -203,49 +167,32 @@ export default function App() {
   }
 
   return (
-    <>
-      <header className="site-header">
-        <h1 className="site-title">DUQ</h1>
-        <p className="site-tagline">Find your League of Legends duo</p>
-        {currentUser && (
-          <div className="user-bar">
-            <span>
-              Signed in as <strong>{currentUser.username}</strong>
-            </span>
-            <button type="button" className="button button-secondary" onClick={handleLogout}>
-              Log out
-            </button>
-          </div>
+    <main className="page-layout">
+      {errorMessage && (
+        <p className="error-message" role="alert">
+          {errorMessage}
+        </p>
+      )}
+
+      <section className="form-panel" aria-label="Your account and profile">
+        {renderAccountPanel()}
+      </section>
+
+      <section className="profiles-panel" aria-label="Player profiles">
+        {matchPlayer && (
+          <section ref={matchesSectionRef} className="matches-panel" aria-label="Duo matches">
+            <MatchList
+              player={matchPlayer}
+              matches={matches}
+              isLoading={isLoadingMatches}
+              onClose={closeMatches}
+            />
+          </section>
         )}
-      </header>
 
-      <main className="page-layout">
-        {errorMessage && (
-          <p className="error-message" role="alert">
-            {errorMessage}
-          </p>
-        )}
-
-        <section className="form-panel" aria-label="Your account and profile">
-          {renderAccountPanel()}
-        </section>
-
-        <section className="profiles-panel" aria-label="Player profiles">
-          {matchPlayer && (
-            <section ref={matchesSectionRef} className="matches-panel" aria-label="Duo matches">
-              <MatchList
-                player={matchPlayer}
-                matches={matches}
-                isLoading={isLoadingMatches}
-                onClose={closeMatches}
-              />
-            </section>
-          )}
-
-          <h2 className="section-title">Players</h2>
-          {isLoading ? <p>Loading profiles…</p> : <ProfileList profiles={profiles} />}
-        </section>
-      </main>
-    </>
+        <h2 className="section-title">Players</h2>
+        {isLoading ? <p>Loading profiles…</p> : <ProfileList profiles={profiles} />}
+      </section>
+    </main>
   );
 }

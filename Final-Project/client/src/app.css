@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: app.css
 December 14, 2026
-Page layout for DUQ: header, form panel, login form, Hinge style profile cards, and the matchmaking panel, built mobile first
+Page layout for DUQ: header, log in and create account pages, form panel, Hinge style profile cards, and the matchmaking panel, built mobile first
 */
 
 /* Header */
@@ -10,6 +10,12 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
   padding: 2rem 1.5rem 1.5rem;
   text-align: center;
   border-bottom: 1px solid var(--color-gold-dark);
+}
+
+/* The DUQ title links back to the home page without looking like a link */
+.site-title-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 .site-title {
@@ -23,7 +29,7 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
   opacity: 0.85;
 }
 
-/* Signed in as ... with the log out button */
+/* Signed in as ... with log out, or the log in and create account links */
 .user-bar {
   display: flex;
   flex-wrap: wrap;
@@ -36,6 +42,13 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
 
 .user-bar .button {
   padding: 0.35rem 0.85rem;
+}
+
+/* Links styled as buttons (Log in, Create account) */
+a.button {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
 }
 
 /* Layout: one column on phones (mobile-first), two columns on wider screens */
@@ -61,6 +74,15 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
   }
 }
 
+/* Log in and create account pages: one narrow column in the middle */
+.auth-page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
 .section-title {
   margin-bottom: 1rem;
   font-size: 1.5rem;
@@ -84,6 +106,11 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
   border: 1px solid var(--color-gold-dark);
   border-radius: var(--radius-card);
   background-color: var(--color-navy-raised);
+}
+
+/* Shown on the home page to visitors who are not logged in */
+.welcome-panel p {
+  margin: 0 0 1rem;
 }
 
 /* The profile form and the login form share the same stacked layout */
@@ -138,16 +165,11 @@ Page layout for DUQ: header, form panel, login form, Hinge style profile cards, 
   text-align: center;
 }
 
-/* A button that looks like a link, used to switch between log in and create account */
-.link-button {
-  padding: 0;
-  border: none;
-  background: none;
+/* Teal underlined link, used to switch between the log in and create account pages */
+.text-link {
   color: var(--color-teal);
-  font: inherit;
   font-weight: 600;
   text-decoration: underline;
-  cursor: pointer;
 }
 
 .auth-note {
