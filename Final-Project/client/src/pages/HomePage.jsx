@@ -2,11 +2,11 @@
 Ishraq Chowdhury
 File: HomePage.jsx
 December 14, 2026
-DUQ home page: your profile, the player list, and Find my DUQ matchmaking, connected to the API
+DUQ home page for logged-in players: your profile, the player list, and Find my DUQ matchmaking, connected to the API
 */
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useOutletContext } from "react-router";
+import { Navigate, useOutletContext } from "react-router";
 import { createProfile, deleteProfile, getMatches, getProfiles, updateProfile } from "../api.js";
 import MatchList from "../components/MatchList.jsx";
 import ProfileCard from "../components/ProfileCard.jsx";
@@ -121,27 +121,8 @@ export default function HomePage() {
     }
   }
 
-  // Decides what the left column shows, based on whether someone is logged in and has a profile
+  // Decides what the left column shows: the profile form, or your profile card once you have one
   function renderAccountPanel() {
-    if (isCheckingLogin) {
-      return <p>Loading…</p>;
-    }
-    if (!currentUser) {
-      return (
-        <div className="welcome-panel">
-          <h2 className="section-title">Find Your DUQ</h2>
-          <p>Create an account to make your player profile and see who you match with best.</p>
-          <div className="form-actions">
-            <Link to="/register" className="button button-primary">
-              Create account
-            </Link>
-            <Link to="/login" className="button button-secondary">
-              Log in
-            </Link>
-          </div>
-        </div>
-      );
-    }
     if (editingProfile || !myProfile) {
       return (
         // A new key makes React build a fresh form, so its fields refill from profileToEdit
@@ -166,6 +147,19 @@ export default function HomePage() {
     );
   }
 
+  // The home page is for logged-in players, so visitors start on the log in page.
+  // These checks come after every hook, because React needs hooks called in the same order each time.
+  if (isCheckingLogin) {
+    return (
+      <main className="auth-page">
+        <p>Loading…</p>
+      </main>
+    );
+  }
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+
   return (
     <main className="page-layout">
       {errorMessage && (
@@ -174,7 +168,7 @@ export default function HomePage() {
         </p>
       )}
 
-      <section className="form-panel" aria-label="Your account and profile">
+      <section className="form-panel" aria-label="Your profile">
         {renderAccountPanel()}
       </section>
 

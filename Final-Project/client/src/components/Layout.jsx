@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: Layout.jsx
 December 14, 2026
-Shared frame for every page: the DUQ header with account links, the login check, and the spot where the current page appears
+Shared frame for every page: the DUQ header, the login check, and the spot where the current page appears
 */
 
 import { useEffect, useState } from "react";
@@ -23,12 +23,12 @@ export default function Layout() {
       .finally(() => setIsCheckingLogin(false));
   }, []);
 
-  // LOG OUT: the server deletes the cookie, then every page forgets the user
+  // LOG OUT: the server deletes the cookie, then the user goes back to the log in page
   async function handleLogout() {
     try {
       await logoutUser();
       setCurrentUser(null);
-      navigate("/");
+      navigate("/login");
     } catch (error) {
       window.alert(error.message);
     }
@@ -42,27 +42,15 @@ export default function Layout() {
         </Link>
         <p className="site-tagline">Find your League of Legends duo</p>
 
-        {!isCheckingLogin && (
+        {/* Only shown when logged in, since the log in and create account pages link to each other */}
+        {currentUser && (
           <nav className="user-bar" aria-label="Account">
-            {currentUser ? (
-              <>
-                <span>
-                  Signed in as <strong>{currentUser.username}</strong>
-                </span>
-                <button type="button" className="button button-secondary" onClick={handleLogout}>
-                  Log out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="button button-secondary">
-                  Log in
-                </Link>
-                <Link to="/register" className="button button-primary">
-                  Create account
-                </Link>
-              </>
-            )}
+            <span>
+              Signed in as <strong>{currentUser.username}</strong>
+            </span>
+            <button type="button" className="button button-secondary" onClick={handleLogout}>
+              Log out
+            </button>
           </nav>
         )}
       </header>
