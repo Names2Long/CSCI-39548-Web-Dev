@@ -17,7 +17,7 @@ Built by Ishraq Chowdhury for CSCI 39548 (Practical Web Development) at Hunter C
 
 - **Player profiles (full CRUD):** each account can create, view, edit, and delete one profile with a Riot ID, server region, rank, average KDA, and main position.
 
-- **Find my DUQ:** a rule-based matchmaking algorithm scores other players out of 100 and shows your best matches with the reasons behind each score.
+- **Find my DUQ:** a rule-based matchmaking algorithm scores other players out of 100 and shows your best matches with the reasons behind each score. Your top match is marked **Most Compatible**, like Hinge's daily pick.
 
 - **Protected changes:** anyone logged in can browse players, but only a profile's owner can edit or delete it.
 
@@ -126,7 +126,7 @@ Open http://localhost:5173.
 
 3. Click **Find my DUQ** on your profile to see your best matches.
 
-For example, a Gold II Bot player with a 2.8 KDA gets WardQueen#DUQ, a Gold II Support, as a 94% match.
+For example, a Gold II Bot player with a 2.8 KDA gets WardQueen#DUQ, a Gold II Support, as a 94% match and their Most Compatible pick.
 
 ## How Matchmaking Works
 
@@ -167,12 +167,20 @@ Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not y
 
 - Import rank and KDA automatically from a Riot ID using the Riot Games API
 
+- An honor system: my professor suggested checking Riot accounts for bans and penalties, but Riot keeps those private, so DUQ would let players honor or report a duo after playing together to keep toxic players out of recommendations
+
+- Profile prompts, like Hinge: "My go-to champion is…", "I tilt when…", "The best time to queue is…"
+
+- Dealbreakers: filters for the rank range and roles you are willing to duo with
+
+- Duo requests: like someone's profile, and when you both like each other, "It's a DUQ!"
+
+- "We Met" style feedback: after a match, tell DUQ whether you duoed and how it went, so future recommendations get better
+
+- A verified badge that proves you own your Riot ID, using Riot Sign On
+
 - More profile details, such as a secondary role, favorite champions, and when someone usually plays
 
 - Smarter matching that compares KDA within each role
-
-- Hinge style duo requests, where two players who both request each other become a match
-
-- Honoring or reporting a duo after playing together, to help keep toxic players out
 
 - A new color scheme (Maybe)

@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: app.css
 December 14, 2026
-Page layout for DUQ: header, log in and create account pages, form panel, Hinge style profile cards, and the matchmaking panel, built mobile first
+Page layout for DUQ: header, log in and create account pages, form panel, Hinge style profile cards, and the matchmaking panel with its Most Compatible pick, built mobile first
 */
 
 /* Header */
@@ -29,7 +29,7 @@ Page layout for DUQ: header, log in and create account pages, form panel, Hinge 
   opacity: 0.85;
 }
 
-/* Signed in as ... with log out, or the log in and create account links */
+/* Signed in as ... with the log out button */
 .user-bar {
   display: flex;
   flex-wrap: wrap;
@@ -42,13 +42,6 @@ Page layout for DUQ: header, log in and create account pages, form panel, Hinge 
 
 .user-bar .button {
   padding: 0.35rem 0.85rem;
-}
-
-/* Links styled as buttons (Log in, Create account) */
-a.button {
-  display: inline-block;
-  text-align: center;
-  text-decoration: none;
 }
 
 /* Layout: one column on phones (mobile-first), two columns on wider screens */
@@ -106,11 +99,6 @@ a.button {
   border: 1px solid var(--color-gold-dark);
   border-radius: var(--radius-card);
   background-color: var(--color-navy-raised);
-}
-
-/* Shown on the home page to visitors who are not logged in */
-.welcome-panel p {
-  margin: 0 0 1rem;
 }
 
 /* The profile form and the login form share the same stacked layout */
@@ -315,4 +303,25 @@ a.button {
   margin: 0.25rem 0 0;
   padding-left: 1.1rem;
   font-size: 0.85rem;
+}
+
+/* The top match: a gold ring around the card, like Hinge's Most Compatible pick */
+.most-compatible-card {
+  box-shadow:
+    0 0 0 3px var(--color-gold),
+    var(--shadow-card);
+}
+
+/* Gold pill above the score on the top match */
+.most-compatible-label {
+  display: inline-block;
+  margin: 0 0 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background-color: var(--color-gold);
+  color: var(--color-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }

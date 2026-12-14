@@ -2,16 +2,26 @@
 Ishraq Chowdhury
 File: ProfileCard.jsx
 December 14, 2026
-Displays one player profile as a card; buttons appear only for actions passed in, and match results show a score and reasons
+Displays one player profile as a card; buttons appear only for actions passed in, and match results show a score, reasons, and a Most Compatible label for the top match
 */
 
 import { formatLabel, formatRank } from "../profileOptions.js";
 
-export default function ProfileCard({ profile, match, onFindMatches, onEdit, onDelete }) {
+export default function ProfileCard({
+  profile,
+  match,
+  isMostCompatible = false,
+  onFindMatches,
+  onEdit,
+  onDelete,
+}) {
   const hasActions = onFindMatches || onEdit || onDelete;
 
+  // The top match gets a gold ring, like Hinge's Most Compatible pick
+  const cardClassName = isMostCompatible ? "profile-card most-compatible-card" : "profile-card";
+
   return (
-    <article className="profile-card">
+    <article className={cardClassName}>
       <header className="profile-card-header">
         <h3 className="profile-card-name">{profile.riotId}</h3>
         <span className="position-badge">{formatLabel(profile.mainPosition)}</span>
@@ -20,6 +30,7 @@ export default function ProfileCard({ profile, match, onFindMatches, onEdit, onD
       {/* Only shown when this card is a matchmaking result */}
       {match && (
         <div className="match-summary">
+          {isMostCompatible && <p className="most-compatible-label">Most Compatible</p>}
           <p className="match-score">{match.score}% match</p>
           <ul className="match-reasons">
             {match.reasons.map((reason) => (

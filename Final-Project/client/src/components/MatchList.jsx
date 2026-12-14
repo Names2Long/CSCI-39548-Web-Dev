@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: MatchList.jsx
 December 14, 2026
-Shows the matchmaking results for one player: their best duo partners with a score and reasons for each
+Shows the matchmaking results for one player: their best duo partners with a score and reasons for each, with the top one marked Most Compatible
 */
 
 import ProfileCard from "./ProfileCard.jsx";
@@ -26,9 +26,15 @@ export default function MatchList({ player, matches, isLoading, onClose }) {
         </p>
       )}
 
+      {/* The API sends matches best first, so the first one is the Most Compatible pick */}
       <div className="profile-grid">
-        {matches.map((match) => (
-          <ProfileCard key={match.profile.id} profile={match.profile} match={match} />
+        {matches.map((match, index) => (
+          <ProfileCard
+            key={match.profile.id}
+            profile={match.profile}
+            match={match}
+            isMostCompatible={index === 0}
+          />
         ))}
       </div>
     </>
