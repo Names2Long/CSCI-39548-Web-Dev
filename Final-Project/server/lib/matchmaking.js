@@ -2,8 +2,10 @@
 Ishraq Chowdhury
 File: matchmaking.js
 December 14, 2026
-DUQ's matchmaking rules: filters and scores possible duo partners by region, rank, position, and KDA
+DUQ's matchmaking rules: filters and scores possible duo partners by region, rank, position, and KDA for each role
 */
+
+import { getKdaTier } from "./kdaTiers.js";
 
 // Tiers from lowest to highest, matching the Tier enum in schema.prisma
 const tierOrder = [
@@ -68,12 +70,16 @@ export function scoreMatch(player, candidate) {
     reasons.push("Roles that work well together");
   }
 
-  // Step 4: KDA is only a secondary factor, up to 20 points, minus 10 for every 1.0 of difference.
-  // It's weighted lowest because KDA naturally differs between roles.
-  const kdaGap = Math.abs(player.averageKda - candidate.averageKda);
-  const kdaPoints = Math.max(0, 20 - kdaGap * 10);
-  if (kdaGap <= 0.5) {
-    reasons.push("Similar KDA");
+  // Step 4: KDA, up to 20 points. Matches are always between different roles, and KDA naturally
+  // differs by role, so each KDA is first rated against its own role (see kdaTiers.js).
+  // For example, 3.0 is above average for a top laner but only average for a support.
+  // Same rating = 20 points, one level apart = 10, two levels apart = 0.
+  const playerKdaTier = getKdaTier(player.mainPosition, player.averageKda);
+  const candidateKdaTier = getKdaTier(candidate.mainPosition, candidate.averageKda);
+  const kdaTierGap = Math.abs(playerKdaTier.level - candidateKdaTier.level);
+  const kdaPoints = 20 - kdaTierGap * 10;
+  if (kdaTierGap === 0) {
+    reasons.push("Similar KDA for your roles");
   }
 
   return { score: Math.round(rankPoints + rolePoints + kdaPoints), reasons };

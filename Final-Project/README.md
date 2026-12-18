@@ -19,6 +19,8 @@ Built by Ishraq Chowdhury for CSCI 39548 (Practical Web Development) at Hunter C
 
 - **Find my DUQ:** a rule-based matchmaking algorithm scores other players out of 100 and shows your best matches with the reasons behind each score. Your top match is marked **Most Compatible**, like Hinge's daily pick.
 
+- **KDA ratings by role:** every card rates the player's KDA as below average, average, or above average for their main role, since supports naturally have a higher KDA than top laners. Matchmaking compares these ratings instead of raw KDA.
+
 - **Protected changes:** anyone logged in can browse players, but only a profile's owner can edit or delete it.
 
 - **Responsive design:** a navy and gold League of Legends theme with Hinge style profile cards that works on desktop and phone.
@@ -49,7 +51,7 @@ Final-Project/
 └── server/                  Express + Prisma backend
     ├── index.js             starts the API and handles errors
     ├── routes/              authRoutes.js, profileRoutes.js
-    ├── lib/                 prisma.js, auth.js, matchmaking.js
+    ├── lib/                 prisma.js, auth.js, matchmaking.js, kdaTiers.js
     └── prisma/              schema.prisma, migrations/, seed.js
 ```
 
@@ -126,18 +128,30 @@ Open http://localhost:5173.
 
 3. Click **Find my DUQ** on your profile to see your best matches.
 
-For example, a Gold II Bot player with a 2.8 KDA gets WardQueen#DUQ, a Gold II Support, as a 94% match and their Most Compatible pick.
+For example, a Gold II Bot player with a 2.8 KDA gets WardQueen#DUQ, a Gold II Support with a 3.4 KDA, as a 100% match and their Most Compatible pick: same rank, partner roles, and both have an average KDA for their roles.
 
 ## How Matchmaking Works
 
-The rules are in `server/lib/matchmaking.js`. Each match is scored out of 100.
+The rules are in `server/lib/matchmaking.js` and `server/lib/kdaTiers.js`. Each match is scored out of 100.
 
 | Factor | Rule | Points |
 | --- | --- | --- |
 | Region | Must be the same server | Filter |
 | Position | The same main role is excluded. Partner roles (Bot and Support, Jungle with Mid or Top) score highest | 40 for partners, 20 for any other pair |
 | Rank | More than 4 divisions (one tier) apart is excluded | 40, minus 10 per division apart |
-| KDA | A secondary factor, since KDA naturally differs by role | 20, minus 10 per 1.0 of KDA difference |
+| KDA | Each KDA is first rated against its own role (below), since matches are always between different roles | 20 for the same rating, 10 for one level apart, 0 for two |
+
+### KDA ratings by role
+
+| Role | Below average | Average | Above average |
+| --- | --- | --- | --- |
+| Top | under 2.0 | 2.0 to under 3.0 | 3.0 or more |
+| Jungle | under 2.5 | 2.5 to under 3.5 | 3.5 or more |
+| Mid | under 2.3 | 2.3 to under 3.3 | 3.3 or more |
+| Bot | under 2.3 | 2.3 to under 3.3 | 3.3 or more |
+| Support | under 2.8 | 2.8 to under 4.0 | 4.0 or more |
+
+These cutoffs are rough starting estimates. Supports have the highest cutoffs because their assists count toward KDA. They can be tuned in `server/lib/kdaTiers.js` as real player data comes in.
 
 ## API
 
@@ -154,6 +168,8 @@ The rules are in `server/lib/matchmaking.js`. Each match is scored out of 100.
 | PATCH | `/api/profiles/:id` | Yes, owner only | Edits your profile |
 | DELETE | `/api/profiles/:id` | Yes, owner only | Deletes your profile |
 | GET | `/api/profiles/:id/matches` | No | Gets the best duo matches for a profile |
+
+Every profile the API returns also includes `kdaTier`, its KDA rating for its role (for example `"Average"`).
 
 Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not your profile, 404 not found, and 409 already exists.
 
@@ -181,6 +197,6 @@ Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not y
 
 - More profile details, such as a secondary role, favorite champions, and when someone usually plays
 
-- Smarter matching that compares KDA within each role
+- Tune the KDA cutoffs for each role using real player data
 
 - A new color scheme (Maybe)

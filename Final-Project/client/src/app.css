@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: app.css
 December 14, 2026
-Page layout for DUQ: header, log in and create account pages, form panel, Hinge style profile cards, and the matchmaking panel with its Most Compatible pick, built mobile first
+Page layout for DUQ: header, log in and create account pages, form panel, Hinge style profile cards with KDA ratings, and the matchmaking panel with its Most Compatible pick, built mobile first
 */
 
 /* Header */
@@ -237,6 +237,15 @@ Page layout for DUQ: header, log in and create account pages, form panel, Hinge 
   margin: 0;
   font-family: var(--font-heading);
   font-size: 1.1rem;
+}
+
+/* KDA rating under the number, compared with other players in the same role */
+.profile-stat .kda-tier {
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
 }
 
 /* Buttons wrap so Find my DUQ can take its own row */

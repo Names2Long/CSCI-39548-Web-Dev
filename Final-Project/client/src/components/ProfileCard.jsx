@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: ProfileCard.jsx
 December 14, 2026
-Displays one player profile as a card; buttons appear only for actions passed in, and match results show a score, reasons, and a Most Compatible label for the top match
+Displays one player profile as a card with its KDA rating for its role; buttons appear only for actions passed in, and match results show a score, reasons, and a Most Compatible label for the top match
 */
 
 import { formatLabel, formatRank } from "../profileOptions.js";
@@ -52,6 +52,12 @@ export default function ProfileCard({
         <div className="profile-stat">
           <dt>Avg KDA</dt>
           <dd>{profile.averageKda}</dd>
+          {/* The server rates the KDA against the player's role, shown like "Average for Support" */}
+          {profile.kdaTier && (
+            <dd className="kda-tier">
+              {profile.kdaTier} for {formatLabel(profile.mainPosition)}
+            </dd>
+          )}
         </div>
       </dl>
 

@@ -2,13 +2,14 @@
 Ishraq Chowdhury
 File: profileRoutes.js
 December 14, 2026
-Defines the REST API routes for player profiles: anyone can browse and find matches, but only logged-in owners can create, edit, or delete
+Defines the REST API routes for player profiles: anyone can browse and find matches, but only logged-in owners can create, edit, or delete. Every profile sent back includes its KDA rating for its role
 */
 
 import express from "express";
 import { prisma } from "../lib/prisma.js";
 import { requireLogin } from "../lib/auth.js";
 import { findMatches } from "../lib/matchmaking.js";
+import { addKdaTier } from "../lib/kdaTiers.js";
 
 const profileRoutes = express.Router();
 
@@ -37,7 +38,7 @@ async function findOwnProfile(req, res) {
 // READ: every profile, newest first (anyone can browse)
 profileRoutes.get("/", async (req, res) => {
   const profiles = await prisma.profile.findMany({ orderBy: { createdAt: "desc" } });
-  res.json(profiles);
+  res.json(profiles.map(addKdaTier));
 });
 
 // READ: one profile by id
@@ -46,7 +47,7 @@ profileRoutes.get("/:id", async (req, res) => {
   if (!profile) {
     return res.status(404).json({ error: "Profile not found" });
   }
-  res.json(profile);
+  res.json(addKdaTier(profile));
 });
 
 // CREATE: a logged-in user can create one profile, which belongs to their account
@@ -65,7 +66,7 @@ profileRoutes.post("/", requireLogin, async (req, res) => {
   }
 
   const profile = await prisma.profile.create({ data: { ...profileData, userId: req.userId } });
-  res.status(201).json(profile);
+  res.status(201).json(addKdaTier(profile));
 });
 
 // UPDATE: only the owner can change their profile, and only the fields sent change
@@ -78,7 +79,7 @@ profileRoutes.patch("/:id", requireLogin, async (req, res) => {
     where: { id: profile.id },
     data: getProfileData(req.body),
   });
-  res.json(updatedProfile);
+  res.json(addKdaTier(updatedProfile));
 });
 
 // DELETE: only the owner can delete their profile
@@ -98,7 +99,9 @@ profileRoutes.get("/:id/matches", async (req, res) => {
     return res.status(404).json({ error: "Profile not found" });
   }
   const allProfiles = await prisma.profile.findMany();
-  res.json(findMatches(player, allProfiles));
+  const matches = findMatches(player, allProfiles);
+  // Each matched profile gets its KDA rating too, so its card can show it
+  res.json(matches.map((match) => ({ ...match, profile: addKdaTier(match.profile) })));
 });
 
 export default profileRoutes;
