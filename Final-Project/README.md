@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: README.md
 December 14, 2026
-Explains what DUQ is, how to set it up and run it, and how its matchmaking and API work
+Explains what DUQ is, how to set it up and run it, and how its matchmaking, Riot import, and API work
 -->
 
 # DUQ: League of Legends Duo Finder
@@ -16,6 +16,8 @@ Built by Ishraq Chowdhury for CSCI 39548 (Practical Web Development) at Hunter C
 - **Accounts:** create an account and log in. Passwords are stored as bcrypt hashes, and logins use a signed token in an httpOnly cookie.
 
 - **Player profiles (full CRUD):** each account can create, view, edit, and delete one profile with a Riot ID, server region, rank, average KDA, and main position.
+
+- **Import from Riot:** type your Riot ID and region, and DUQ fills in your solo/duo rank, your KDA from your last 10 ranked games, and the role you played most, using the Riot Games API. You check the values before saving.
 
 - **Find my DUQ:** a rule-based matchmaking algorithm scores other players out of 100 and shows your best matches with the reasons behind each score. Your top match is marked **Most Compatible**, like Hinge's daily pick.
 
@@ -33,6 +35,7 @@ Built by Ishraq Chowdhury for CSCI 39548 (Practical Web Development) at Hunter C
 | Backend | Node.js, Express 5, REST API |
 | Database | PostgreSQL, Prisma ORM 7 |
 | Security | bcryptjs, jsonwebtoken, cookie-parser |
+| External API | Riot Games API (account-v1, league-v4, match-v5) |
 
 ## Project Structure
 
@@ -50,8 +53,8 @@ Final-Project/
 │       └── pages/           HomePage, AuthPage
 └── server/                  Express + Prisma backend
     ├── index.js             starts the API and handles errors
-    ├── routes/              authRoutes.js, profileRoutes.js
-    ├── lib/                 prisma.js, auth.js, matchmaking.js, kdaTiers.js
+    ├── routes/              authRoutes.js, profileRoutes.js, riotRoutes.js
+    ├── lib/                 prisma.js, auth.js, matchmaking.js, kdaTiers.js, riotApi.js
     └── prisma/              schema.prisma, migrations/, seed.js
 ```
 
@@ -92,7 +95,11 @@ npm install
 cp .env.example .env
 ```
 
-Open `server/.env` and set `JWT_SECRET` to a long random string. This command makes one: `openssl rand -hex 32`. Then:
+Open `server/.env` and set `JWT_SECRET` to a long random string. This command makes one: `openssl rand -hex 32`.
+
+Optional: to use **Import from Riot**, log in at https://developer.riotgames.com, copy your development API key, and set `RIOT_API_KEY` in `server/.env`. Development keys expire every 24 hours, so regenerate it when imports start failing. Without a key, everything else works and stats are entered by hand.
+
+Then:
 
 ```zsh
 npx prisma migrate deploy
@@ -124,7 +131,7 @@ Open http://localhost:5173.
 
 1. You start on the log in page. Choose **Create an account**.
 
-2. Create your player profile: Riot ID (`Name#TAG`), region, rank, average KDA, and main position.
+2. Create your player profile: type your Riot ID (`Name#TAG`) and region, then click **Import from Riot** to fill in your rank, KDA, and main position, or enter them by hand.
 
 3. Click **Find my DUQ** on your profile to see your best matches.
 
@@ -153,6 +160,20 @@ The rules are in `server/lib/matchmaking.js` and `server/lib/kdaTiers.js`. Each 
 
 These cutoffs are rough starting estimates. Supports have the highest cutoffs because their assists count toward KDA. They can be tuned in `server/lib/kdaTiers.js` as real player data comes in.
 
+## How Riot Import Works
+
+The code is in `server/lib/riotApi.js`. The browser asks the DUQ server, and only the server talks to Riot, so the API key never leaves `server/.env`.
+
+1. **Account (account-v1):** the Riot ID becomes a PUUID, Riot's permanent id for a player.
+
+2. **Rank (league-v4):** the player's Ranked Solo/Duo tier and division.
+
+3. **Recent games (match-v5):** the player's last 10 ranked games. Remakes and games with no lane are skipped.
+
+4. **Results:** KDA is (kills + assists) / deaths over those games, and the main position is the role played most. Anything Riot doesn't have, like a rank for an unranked player, is left for the player to enter.
+
+One import uses 13 Riot requests, which fits a development key's limit of 20 requests per second.
+
 ## API
 
 | Method | Endpoint | Login needed | What it does |
@@ -168,20 +189,19 @@ These cutoffs are rough starting estimates. Supports have the highest cutoffs be
 | PATCH | `/api/profiles/:id` | Yes, owner only | Edits your profile |
 | DELETE | `/api/profiles/:id` | Yes, owner only | Deletes your profile |
 | GET | `/api/profiles/:id/matches` | No | Gets the best duo matches for a profile |
+| GET | `/api/riot/player?riotId=Name%23TAG&region=NA` | Yes | Imports rank, KDA, and main position from the Riot API (saves nothing) |
 
 Every profile the API returns also includes `kdaTier`, its KDA rating for its role (for example `"Average"`).
 
-Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not your profile, 404 not found, and 409 already exists.
+Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not your profile, 404 not found, and 409 already exists. Riot import can also return 429 (too many Riot requests), 502 (Riot's servers had a problem), and 503 (no Riot key, or the key expired).
 
 ## Notes
 
 - `server/.env` holds secrets and is never committed. `server/.env.example` lists the settings it needs.
 
-- The Riot Games API is not connected yet. Player data is entered by hand, and `RIOT_API_KEY` is reserved for the planned import.
+- `RIOT_API_KEY` is optional. Without it, Import from Riot shows a message and players enter their stats by hand.
 
 ## Future Improvements
-
-- Import rank and KDA automatically from a Riot ID using the Riot Games API
 
 - An honor system: my professor suggested checking Riot accounts for bans and penalties, but Riot keeps those private, so DUQ would let players honor or report a duo after playing together to keep toxic players out of recommendations
 
@@ -193,7 +213,9 @@ Errors use standard status codes: 400 invalid data, 401 not logged in, 403 not y
 
 - "We Met" style feedback: after a match, tell DUQ whether you duoed and how it went, so future recommendations get better
 
-- A verified badge that proves you own your Riot ID, using Riot Sign On
+- A verified badge that proves you own your Riot ID: DUQ picks a profile icon, you switch to it in the League client, and DUQ checks your icon through the Riot API
+
+- Re-import stats automatically so ranks and KDA stay up to date
 
 - More profile details, such as a secondary role, favorite champions, and when someone usually plays
 

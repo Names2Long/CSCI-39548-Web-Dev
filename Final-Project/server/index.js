@@ -2,7 +2,7 @@
 Ishraq Chowdhury
 File: index.js
 December 14, 2026
-Starts the DUQ Express server, connects the API routes, and turns errors into clear responses
+Starts the DUQ Express server, connects the API routes (accounts, profiles, and Riot import), and turns errors into clear responses
 */
 
 import "dotenv/config";
@@ -10,6 +10,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
+import riotRoutes from "./routes/riotRoutes.js";
 
 // Logins can't work without the secret, so stop right away with a clear message if it's missing
 if (!process.env.JWT_SECRET) {
@@ -29,6 +30,9 @@ app.use("/api/auth", authRoutes);
 
 // Every route in profileRoutes.js is reached through /api/profiles
 app.use("/api/profiles", profileRoutes);
+
+// Every route in riotRoutes.js is reached through /api/riot
+app.use("/api/riot", riotRoutes);
 
 // Error handler: Express 5 sends any error thrown inside an async route here.
 // Express recognizes it as an error handler because it has four parameters,

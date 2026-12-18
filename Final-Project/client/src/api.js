@@ -34,6 +34,11 @@ export const deleteProfile = (id) => api.delete(`/profiles/${id}`);
 export const getMatches = (profileId) =>
   api.get(`/profiles/${profileId}/matches`).then((response) => response.data);
 
+// RIOT IMPORT: looks up a Riot ID's rank, KDA, and main role. The server holds the Riot key.
+// params lets axios encode the # in a Riot ID so it reaches the server safely.
+export const importFromRiot = (riotId, region) =>
+  api.get("/riot/player", { params: { riotId, region } }).then((response) => response.data);
+
 // ACCOUNTS: the login cookie is sent and saved by the browser automatically
 export const registerUser = (credentials) =>
   api.post("/auth/register", credentials).then((response) => response.data.user);

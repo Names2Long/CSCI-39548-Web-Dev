@@ -2,10 +2,11 @@
 Ishraq Chowdhury
 File: ProfileForm.jsx
 December 14, 2026
-Form for creating a new player profile or editing an existing one
+Form for creating a new player profile or editing an existing one, with a button that imports rank, KDA, and main role from the Riot API
 */
 
 import { useState } from "react";
+import { importFromRiot } from "../api.js";
 import {
   apexTiers,
   formatLabel,
@@ -23,6 +24,21 @@ const emptyForm = {
   averageKda: "",
   mainPosition: "TOP",
 };
+
+// Builds the message shown after an import, including anything the player still has to fill in
+function describeImport(player) {
+  const parts = [];
+  if (player.gamesCounted > 0) {
+    parts.push(`Imported from your last ${player.gamesCounted} ranked games.`);
+  } else {
+    parts.push("No recent ranked games found, so enter your KDA and main position by hand.");
+  }
+  if (!player.tier) {
+    parts.push("No solo/duo rank found, so pick your rank by hand.");
+  }
+  parts.push("Check the values, then save.");
+  return parts.join(" ");
+}
 
 // Turns a saved profile into form values
 function toFormValues(profile) {
@@ -42,6 +58,9 @@ export default function ProfileForm({ profileToEdit, onSave, onCancel }) {
     isEditing ? toFormValues(profileToEdit) : emptyForm
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  // The result of the last import: { text, isError }, or null before any import
+  const [importMessage, setImportMessage] = useState(null);
 
   // Master, Grandmaster, and Challenger have no division, so that field is hidden
   const isApexTier = apexTiers.includes(formValues.tier);
@@ -50,6 +69,29 @@ export default function ProfileForm({ profileToEdit, onSave, onCancel }) {
   function handleChange(event) {
     const { name, value } = event.target;
     setFormValues({ ...formValues, [name]: value });
+  }
+
+  // Fills in rank, KDA, and main role from the player's Riot account.
+  // Nothing is saved until they click Create Profile or Save Changes.
+  async function handleImport() {
+    setIsImporting(true);
+    setImportMessage(null);
+    try {
+      const player = await importFromRiot(formValues.riotId.trim(), formValues.region);
+      // Only replace the values Riot actually had; the rest stay as they were
+      setFormValues((currentValues) => ({
+        ...currentValues,
+        riotId: player.riotId,
+        tier: player.tier ?? currentValues.tier,
+        division: player.division ? String(player.division) : currentValues.division,
+        averageKda: player.averageKda !== null ? String(player.averageKda) : currentValues.averageKda,
+        mainPosition: player.mainPosition ?? currentValues.mainPosition,
+      }));
+      setImportMessage({ text: describeImport(player), isError: false });
+    } catch (error) {
+      setImportMessage({ text: error.message, isError: true });
+    }
+    setIsImporting(false);
   }
 
   async function handleSubmit(event) {
@@ -98,6 +140,24 @@ export default function ProfileForm({ profileToEdit, onSave, onCancel }) {
           ))}
         </select>
       </label>
+
+      <div className="import-row">
+        <button
+          type="button"
+          className="button button-secondary"
+          onClick={handleImport}
+          disabled={isImporting}
+        >
+          {isImporting ? "Importing…" : "Import from Riot"}
+        </button>
+        <p className="import-hint">Fills in your rank, KDA, and main role from recent ranked games</p>
+      </div>
+
+      {importMessage && (
+        <p className={importMessage.isError ? "import-message import-error" : "import-message"}>
+          {importMessage.text}
+        </p>
+      )}
 
       <div className="form-row">
         <label className="form-field">
